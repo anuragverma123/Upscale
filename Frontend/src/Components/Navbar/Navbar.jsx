@@ -1,0 +1,190 @@
+import React, { useState } from 'react';
+import { Menu, X, Home, History, Info, Upload, Mail, LogIn, LogOut, User } from 'lucide-react';
+import './Navbar.css';
+import AnchorLink from "react-anchor-link-smooth-scroll";
+
+const Navbar = ({ user, setUser, onOpenProfile }) => { 
+  const [isOpen, setIsOpen] = useState(false);
+  const [menu, setMenu] = useState(""); 
+
+  const handleClose = () => setIsOpen(false);
+
+  const handleLogout = async () => {
+    try {
+      await fetch('http://127.0.0.1:5000/api/logout', { 
+        method: 'POST',
+        credentials: 'include'
+      });
+      setUser(null);
+      alert("Logged out successfully");
+    } catch (error) {
+      console.error("Logout failed", error);
+    }
+  };
+
+  const navItems = [
+    { name: 'Home', href: '#Home', icon: Home },
+    { name: 'History', href: '#History', icon: History },
+    { name: 'About', href: '#About', icon: Info },
+    { name: 'Upload', href: '#Upload', icon: Upload },
+    { name: 'Contact', href: '#Contact', icon: Mail }
+  ];
+
+  return (
+    <nav className="navbar" role="navigation" aria-label="Main navigation">
+      <div className="navbar-container">
+        <div className="navbar-logo">
+          <div className="brand-box">US</div>
+          <h1 className="brand-title">Upscale</h1>
+        </div>
+
+        <div className="navbar-links">
+          {navItems.map(item => {
+            const Icon = item.icon;
+            return (
+              <a key={item.name} href={item.href} className="nav-link">
+                <Icon size={18} />
+                <span>{item.name}</span>
+              </a>
+            );
+          })}
+
+          {/* Manual Profile Link */}
+          {user && (
+            <button 
+                className="nav-link" 
+                onClick={onOpenProfile}
+                style={{ 
+                    background: 'none', border: 'none', padding: 0, 
+                    fontFamily: 'inherit', fontSize: 'inherit', color: 'inherit',
+                    cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+                }}
+            >
+                <User size={18} />
+                <span>Profile</span>
+            </button>
+          )}
+
+          {/* Login / User Section */}
+          <div className="nav-link login-link">
+             {user ? (
+               <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                 {/* 👇 FIXED: Added onClick here so clicking the icon/name works */}
+                 <span 
+                    onClick={onOpenProfile}
+                    style={{ 
+                        display: 'flex', alignItems: 'center', gap: '8px', 
+                        color: '#4CAF50', fontWeight: 'bold', 
+                        borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: '15px',
+                        cursor: 'pointer', transition: 'opacity 0.2s'
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.opacity = '0.8'}
+                    onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                    title="Edit Profile"
+                 >
+                    {/* Avatar Display */}
+                    {user.avatar ? (
+                        <img src={`http://127.0.0.1:5000${user.avatar}`} alt="Av" style={{width: 24, height: 24, borderRadius: '50%', objectFit: 'cover'}} />
+                    ) : (
+                        <div style={{width: 24, height: 24, borderRadius: '50%', background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                            <User size={14} />
+                        </div> 
+                    )}
+                    {user.username}
+                 </span>
+                 
+                 <button 
+                    onClick={handleLogout}
+                    style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                    title="Logout"
+                 >
+                    <LogOut size={18} />
+                 </button>
+               </div>
+             ) : (
+               <AnchorLink
+                  className="anchor-link"
+                  href="#log"
+                  offset={50}
+                  onClick={() => {
+                    setMenu("Login");
+                    handleClose();
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', color: 'inherit' }}
+                >
+                  <LogIn size={18} />
+                  <span>Log in</span>
+                </AnchorLink>
+             )}
+          </div>
+        </div>
+
+        <button
+          className="menu-toggle"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          aria-label="Toggle menu"
+        >
+          {isOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {isOpen && (
+        <div className="mobile-menu">
+          {navItems.map(item => {
+            const Icon = item.icon;
+            return (
+              <a
+                key={item.name}
+                href={item.href}
+                className="mobile-link"
+                onClick={() => setIsOpen(false)}
+              >
+                <Icon size={20} />
+                <span>{item.name}</span>
+              </a>
+            );
+          })}
+          
+          <div className="mobile-link login-mobile">
+             {user ? (
+               <div style={{display: 'flex', flexDirection: 'column', gap: '10px', width: '100%'}}>
+                   {/* Mobile Profile Button */}
+                   <button 
+                      onClick={() => { onOpenProfile(); handleClose(); }}
+                      style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', width: '100%', padding: 0, font: 'inherit' }}
+                   >
+                      <User size={20} />
+                      <span>My Profile ({user.username})</span>
+                   </button>
+                   <button 
+                      onClick={() => { handleLogout(); handleClose(); }}
+                      style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', width: '100%', padding: 0, font: 'inherit' }}
+                   >
+                      <LogOut size={20} />
+                      <span>Logout</span>
+                   </button>
+               </div>
+             ) : (
+               <AnchorLink
+                  className="anchor-link"
+                  href="#log"
+                  offset={50}
+                  onClick={() => {
+                    setMenu("Login");
+                    handleClose();
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', color: 'inherit', width: '100%' }}
+                >
+                  <LogIn size={20} />
+                  <span>Log in</span>
+                </AnchorLink>
+             )}
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+export default Navbar;
